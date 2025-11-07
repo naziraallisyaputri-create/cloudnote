@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudNote ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1b2735, #090a0f);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+    }
+
+    h2 {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 14px;
+      resize: none;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 114, 255, 0.5);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      word-wrap: break-word;
+      transition: 0.3s;
+    }
+
+    li:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.02);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>☁️ CloudNote</h2>
+    <input type="text" id="title" placeholder="Judul Catatan">
+    <textarea id="content" rows="4" placeholder="Tulis isi catatan..."></textarea>
+    <button id="saveBtn">💾 Simpan ke Cloud</button>
+    <ul id="notesList"></ul>
+    <div class="footer">Made with 💙 by Nazira Allisya Putri</div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhCOHzyBhcDBKEXnr4PGZDir4HP1ABfVE",
+      authDomain: "cloudnote-free.firebaseapp.com",
+      projectId: "cloudnote-free",
+      storageBucket: "cloudnote-free.firebasestorage.app",
+      messagingSenderId: "326399599335",
+      appId: "1:326399599335:web:ec8e1f9537a0aead973842"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const titleInput = document.getElementById("title");
+    const contentInput = document.getElementById("content");
+    const saveBtn = document.getElementById("saveBtn");
+    const notesList = document.getElementById("notesList");
+
+    saveBtn.addEventListener("click", async () => {
+      if (!titleInput.value || !contentInput.value) {
+        alert("Isi judul dan catatan dulu ya!");
+        return;
+      }
+      try {
+        await addDoc(collection(db, "notes"), {
+          title: titleInput.value,
+          content: contentInput.value
+        });
+        titleInput.value = "";
+        contentInput.value = "";
+        loadNotes();
+      } catch (error) {
+        alert("Gagal menyimpan: " + error);
+      }
+    });
+
+    async function loadNotes() {
+      notesList.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "notes"));
+      querySnapshot.forEach((doc) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${doc.data().title}</strong><br>${doc.data().content}`;
+        notesList.appendChild(li);
+      });
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
